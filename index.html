@@ -309,7 +309,7 @@ document.querySelectorAll('[data-voice]').forEach(btn => {
     try { localStorage.setItem('darts-voice', voiceLang); } catch (e) {}
     updateVoice();
     $('voiceDlg').classList.add('hidden');
-    playAudio('60.mp3', null, numberWords(60));
+    playAudio('60.mp3');
   });
 });
 updateVoice();
@@ -347,7 +347,7 @@ function numberWords(n) {
 
 // Vooraf opgenomen geluidjes uit de map audio/<taal>/
 let currentAudio = null;
-function playAudio(file, after, fallback) {
+function playAudio(file, after) {
   if (!soundOn) return;
   if (currentAudio) { currentAudio.pause(); currentAudio = null; }
   const a = new Audio('audio/' + voiceLang + '/' + file);
@@ -358,10 +358,9 @@ function playAudio(file, after, fallback) {
     fired = true;
     if (after) after();
   };
-  const failed = () => { if (fallback) say(fallback); done(); };
   a.onended = done;
-  a.onerror = failed;
-  a.play().catch(failed);
+  a.onerror = done;
+  a.play().catch(done);
 }
 
 function say(text) {
@@ -563,15 +562,15 @@ function applyThrow(total, opts) {
     const isEn = voiceLang.startsWith('en');
     const file = speechLead === 'Game shot and the match' ? 'gameshot_match.mp3' : 'gameshot.mp3';
     if (state.over) {
-      playAudio(file, null, speechLead);
+      playAudio(file);
     } else {
       const next = state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit');
-      playAudio(file, () => say(next), speechLead);
+      playAudio(file, () => say(next));
     }
   } else if (bust) {
-    playAudio('bust.mp3', null, 'Bust');
+    playAudio('bust.mp3');
   } else {
-    playAudio(total + '.mp3', null, numberWords(total));
+    playAudio(total + '.mp3');
   }
 
   save();
