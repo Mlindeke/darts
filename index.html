@@ -145,7 +145,7 @@
   <div class="msg" id="msg"></div>
 
   <div class="card">
-    <label>Totaal van deze beurt (3 pijlen, 0 t/m 180)</label>
+    <label>Totaal van deze beurt (verzenden = gooi, tik op het getal = nieuwe rest)</label>
     <input type="text" id="throw" readonly inputmode="none" placeholder="0">
 
     <div class="quick">
@@ -309,7 +309,7 @@ document.querySelectorAll('[data-voice]').forEach(btn => {
     try { localStorage.setItem('darts-voice', voiceLang); } catch (e) {}
     updateVoice();
     $('voiceDlg').classList.add('hidden');
-    playAudio('60.mp3');
+    playAudio('60.mp3', null, numberWords(60));
   });
 });
 updateVoice();
@@ -347,7 +347,7 @@ function numberWords(n) {
 
 // Vooraf opgenomen geluidjes uit de map audio/<taal>/
 let currentAudio = null;
-function playAudio(file, after) {
+function playAudio(file, after, fallback) {
   if (!soundOn) return;
   if (currentAudio) { currentAudio.pause(); currentAudio = null; }
   const a = new Audio('audio/' + voiceLang + '/' + file);
@@ -358,9 +358,10 @@ function playAudio(file, after) {
     fired = true;
     if (after) after();
   };
+  const failed = () => { if (fallback) say(fallback); done(); };
   a.onended = done;
-  a.onerror = done;
-  a.play().catch(done);
+  a.onerror = failed;
+  a.play().catch(failed);
 }
 
 function say(text) {
@@ -562,15 +563,15 @@ function applyThrow(total, opts) {
     const isEn = voiceLang.startsWith('en');
     const file = speechLead === 'Game shot and the match' ? 'gameshot_match.mp3' : 'gameshot.mp3';
     if (state.over) {
-      playAudio(file);
+      playAudio(file, null, speechLead);
     } else {
       const next = state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit');
-      playAudio(file, () => say(next));
+      playAudio(file, () => say(next), speechLead);
     }
   } else if (bust) {
-    playAudio('bust.mp3');
+    playAudio('bust.mp3', null, 'Bust');
   } else {
-    playAudio(total + '.mp3');
+    playAudio(total + '.mp3', null, numberWords(total));
   }
 
   save();
@@ -686,6 +687,18 @@ document.querySelectorAll('[data-q]').forEach(btn => {
 });
 
 $('sendBtn').onclick = sendFromPad;
+$('throw').onclick = () => {
+  if (!state || state.over) return;
+  const before = state.players[state.turn].score;
+  const raw = $('throw').value;
+  const rest = raw === '' ? NaN : parseInt(raw, 10);
+  if (isNaN(rest) || rest < 0 || rest > before) {
+    setMsg('Vul de rest in tussen 0 en ' + before + '.', 'bad');
+    return;
+  }
+  $('throw').value = '';
+  applyThrow(before - rest, {});
+};
 $('bustBtn').onclick = bustThrow;
 $('shotBtn').onclick = openShot;
 document.querySelectorAll('[data-darts]').forEach(btn => {
