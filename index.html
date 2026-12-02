@@ -62,7 +62,10 @@
   .hidden { display: none !important; }
 
   .soundrow { display: flex; justify-content: flex-end; }
-  #soundBtn { width: auto; margin-top: 0; padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+  .soundrow { gap: 8px; }
+  #soundBtn, #voiceBtn { width: auto; margin-top: 0; padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+  .voices { display: grid; gap: 10px; }
+  .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
 
   #throw { font-size: 3rem; font-weight: 700; text-align: center; padding: 8px; margin-bottom: 4px; }
   .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -126,6 +129,7 @@
 <div id="game" class="hidden">
   <h1 id="title"></h1>
   <div class="soundrow">
+    <button id="voiceBtn" class="secondary" aria-label="Kies de stem"></button>
     <button id="soundBtn" class="secondary" aria-label="Geluid aan of uit"></button>
   </div>
   <div class="legline" id="legline"></div>
@@ -199,6 +203,19 @@
       <button data-darts="3">3</button>
     </div>
     <button class="cancel" id="shotCancel">Annuleren</button>
+  </div>
+</div>
+
+<div id="voiceDlg" class="modal hidden">
+  <div class="modalbox">
+    <h2>Stem</h2>
+    <p>Kies de taal van de meldingen.</p>
+    <div class="voices">
+      <button data-voice="nl-NL">Nederlands (Nederland)</button>
+      <button data-voice="nl-BE">Nederlands (België)</button>
+      <button data-voice="en-AU">Engels (Australië)</button>
+    </div>
+    <button class="cancel" id="voiceClose">Sluiten</button>
   </div>
 </div>
 
@@ -276,12 +293,33 @@ $('soundBtn').onclick = () => {
 };
 updateSound();
 
+// Gekozen stem: nl-NL, nl-BE of en-GB
+let voiceLang = 'nl-NL';
+try { voiceLang = localStorage.getItem('darts-voice') || 'nl-NL'; } catch (e) {}
+const VOICE_LABEL = { 'nl-NL': 'NL', 'nl-BE': 'BE', 'en-AU': 'AU' };
+
+function updateVoice() {
+  $('voiceBtn').textContent = 'Stem: ' + VOICE_LABEL[voiceLang];
+}
+$('voiceBtn').onclick = () => $('voiceDlg').classList.remove('hidden');
+$('voiceClose').onclick = () => $('voiceDlg').classList.add('hidden');
+document.querySelectorAll('[data-voice]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    voiceLang = btn.dataset.voice;
+    try { localStorage.setItem('darts-voice', voiceLang); } catch (e) {}
+    updateVoice();
+    $('voiceDlg').classList.add('hidden');
+    say(voiceLang.startsWith('en') ? 'sixty' : 'zestig');
+  });
+});
+updateVoice();
+
 function say(text) {
   if (!soundOn) return;
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'nl-BE';
+  u.lang = voiceLang;
   u.rate = 1;
   u.volume = 0.6;
   speechSynthesis.speak(u);
@@ -472,8 +510,9 @@ function applyThrow(total, opts) {
     msg += ' ' + state.players[state.turn].name + ' is aan de beurt.';
   }
   if (speechLead) {
-    const parts = [{ t: speechLead, lang: 'en-US' }];
-    if (!state.over) parts.push({ t: state.players[state.turn].name + ' gooit', lang: 'nl-BE' });
+    const isEn = voiceLang.startsWith('en');
+    const parts = [{ t: speechLead, lang: isEn ? voiceLang : 'en-US' }];
+    if (!state.over) parts.push({ t: state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit'), lang: voiceLang });
     sayParts(parts);
   } else if (bust) {
     say('Bust');
