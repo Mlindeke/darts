@@ -309,10 +309,60 @@ document.querySelectorAll('[data-voice]').forEach(btn => {
     try { localStorage.setItem('darts-voice', voiceLang); } catch (e) {}
     updateVoice();
     $('voiceDlg').classList.add('hidden');
-    say(voiceLang.startsWith('en') ? 'sixty' : 'zestig');
+    playAudio('60.mp3', null, numberWords(60));
   });
 });
 updateVoice();
+
+const NL_UNITS = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+const NL_TENS = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+const EN_UNITS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const EN_TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+
+function nlWords(n) {
+  if (n < 20) return NL_UNITS[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10), u = n % 10;
+    if (!u) return NL_TENS[t];
+    const unit = (u === 2 || u === 3) ? NL_UNITS[u] + 'ën' : NL_UNITS[u] + 'en';
+    return unit + NL_TENS[t];
+  }
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h === 1 ? '' : NL_UNITS[h]) + 'honderd' + (r ? nlWords(r) : '');
+}
+
+function enWords(n) {
+  if (n < 20) return EN_UNITS[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10), u = n % 10;
+    return EN_TENS[t] + (u ? ' ' + EN_UNITS[u] : '');
+  }
+  const h = Math.floor(n / 100), r = n % 100;
+  return EN_UNITS[h] + ' hundred' + (r ? ' and ' + enWords(r) : '');
+}
+
+function numberWords(n) {
+  return voiceLang.startsWith('en') ? enWords(n) : nlWords(n);
+}
+
+// Vooraf opgenomen geluidjes uit de map audio/<taal>/
+let currentAudio = null;
+function playAudio(file, after, fallback) {
+  if (!soundOn) return;
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  const a = new Audio('audio/' + voiceLang + '/' + file);
+  currentAudio = a;
+  let fired = false;
+  const done = () => {
+    if (fired) return;
+    fired = true;
+    if (after) after();
+  };
+  const failed = () => { if (fallback) say(fallback); done(); };
+  a.onended = done;
+  a.onerror = failed;
+  a.play().catch(failed);
+}
 
 function say(text) {
   if (!soundOn) return;
@@ -511,13 +561,17 @@ function applyThrow(total, opts) {
   }
   if (speechLead) {
     const isEn = voiceLang.startsWith('en');
-    const parts = [{ t: speechLead, lang: isEn ? voiceLang : 'en-US' }];
-    if (!state.over) parts.push({ t: state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit'), lang: voiceLang });
-    sayParts(parts);
+    const file = speechLead === 'Game shot and the match' ? 'gameshot_match.mp3' : 'gameshot.mp3';
+    if (state.over) {
+      playAudio(file, null, speechLead);
+    } else {
+      const next = state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit');
+      playAudio(file, () => say(next), speechLead);
+    }
   } else if (bust) {
-    say('Bust');
+    playAudio('bust.mp3', null, 'Bust');
   } else {
-    say(String(total));
+    playAudio(total + '.mp3', null, numberWords(total));
   }
 
   save();
