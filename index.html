@@ -281,7 +281,7 @@ function say(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'nl-NL';
+  u.lang = 'nl-BE';
   u.rate = 1;
   u.volume = 0.6;
   speechSynthesis.speak(u);
@@ -341,7 +341,7 @@ function render() {
     $('colname' + i).textContent = p.name;
     const box = $('throws' + i);
     box.innerHTML = '';
-    (p.throws || []).slice().reverse().forEach(t => {
+    (p.throws || []).forEach(t => {
       const d = document.createElement('div');
       if (t.bust) {
         d.className = 'bustline';
@@ -353,6 +353,7 @@ function render() {
       }
       box.appendChild(d);
     });
+    box.scrollTop = box.scrollHeight;
   });
 
   // Shot-knop alleen tonen als de huidige speler kan uitgooien
@@ -400,7 +401,6 @@ function createGame(bullIdx) {
   };
   setMsg('');
   $('bull').classList.add('hidden');
-  say('Spel gestart. ' + state.players[bullIdx].name + ' gooit als eerste.');
   save();
   render();
 }
@@ -472,9 +472,13 @@ function applyThrow(total, opts) {
     msg += ' ' + state.players[state.turn].name + ' is aan de beurt.';
   }
   if (speechLead) {
-    sayParts([{ t: speechLead, lang: 'en-US' }, { t: msg, lang: 'nl-NL' }]);
+    const parts = [{ t: speechLead, lang: 'en-US' }];
+    if (!state.over) parts.push({ t: state.players[state.turn].name + ' gooit', lang: 'nl-BE' });
+    sayParts(parts);
+  } else if (bust) {
+    say('Bust');
   } else {
-    say(msg);
+    say(String(total));
   }
 
   save();
