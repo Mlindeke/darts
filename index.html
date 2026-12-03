@@ -265,7 +265,17 @@ const CHECKOUTS = {
   54: ['14 · D20'], 52: ['12 · D20'], 50: ['DB'], 48: ['16 · D16'], 46: ['6 · D20'], 44: ['12 · D16'],
   42: ['10 · D16'], 40: ['D20'], 38: ['D19'], 36: ['D18'], 34: ['D17'], 32: ['D16'], 30: ['D15'],
   28: ['D14'], 26: ['D13'], 24: ['D12'], 22: ['D11'], 20: ['D10'], 18: ['D9'], 16: ['D8'], 14: ['D7'],
-  12: ['D6'], 10: ['D5'], 8: ['D4'], 6: ['D3'], 4: ['D2'], 2: ['D1']
+  12: ['D6'], 10: ['D5'], 8: ['D4'], 6: ['D3'], 4: ['D2'], 2: ['D1'],
+  99: ['T19 · 10 · D16'], 97: ['T19 · D20'], 95: ['T19 · D19'], 93: ['T19 · D18'], 91: ['T17 · D20'],
+  89: ['T19 · D16'], 87: ['T17 · D18'], 85: ['T15 · D20'], 83: ['T17 · D16'], 79: ['T13 · D20'],
+  77: ['T15 · D16'], 73: ['T19 · D8'], 71: ['T13 · D16'], 69: ['T19 · D6'], 67: ['T17 · D8'],
+  65: ['25 · D20'], 63: ['T13 · D12'], 61: ['T15 · D8'], 59: ['19 · D20'], 57: ['17 · D20'],
+  55: ['15 · D20'], 53: ['13 · D20'], 51: ['19 · D16'], 49: ['17 · D16'], 47: ['15 · D16'],
+  45: ['13 · D16'], 43: ['11 · D16'], 41: ['9 · D16'], 39: ['7 · D16'], 37: ['5 · D16'],
+  35: ['3 · D16'], 33: ['1 · D16'], 31: ['15 · D8'], 29: ['13 · D8'], 27: ['11 · D8'],
+  25: ['9 · D8'], 23: ['7 · D8'], 21: ['5 · D8'], 19: ['11 · D4'], 17: ['9 · D4'],
+  15: ['7 · D4'], 13: ['5 · D4'], 11: ['3 · D4'], 9: ['1 · D4'], 7: ['3 · D2'],
+  5: ['1 · D2'], 3: ['1 · D1']
 };
 
 function checkoutHint(rest) {
@@ -489,6 +499,8 @@ function createGame(bullIdx) {
   };
   setMsg('');
   $('bull').classList.add('hidden');
+  const firstIsEn = voiceLang.startsWith('en');
+  say(state.players[bullIdx].name + ' ' + (firstIsEn ? 'throws first' : 'gooit eerst'));
   save();
   render();
 }
@@ -565,7 +577,7 @@ function applyThrow(total, opts) {
     if (state.over) {
       playAudio(file, null, speechLead);
     } else {
-      const next = state.players[state.turn].name + ' ' + (isEn ? 'throws' : 'gooit');
+      const next = state.players[state.turn].name + ' ' + (isEn ? 'throws first' : 'gooit eerst');
       playAudio(file, () => say(next), speechLead);
     }
   } else if (bust) {
