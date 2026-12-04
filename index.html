@@ -124,6 +124,46 @@
   .modalbox .voices { display: grid; gap: 10px; }
   .modalbox .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
   .modalbox .cancel { background: #ddd; color: #111; }
+
+  /* Smalle schermen (iPhone) */
+  @media (max-width: 430px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    #boardImg { width: 130px; height: 130px; }
+    #boardSvg { width: 130px; height: 130px; }
+    .brand { font-size: 1.1rem; letter-spacing: 2px; }
+    .steptitle { font-size: 1.4rem; }
+    .stepinfo { font-size: 0.7rem; }
+    .tile { padding: 12px 2px; font-size: 0.9rem; }
+    .tile.big { padding: 18px 2px; font-size: 1.05rem; }
+    .section-label { margin: 14px 2px 6px; }
+    .tiles.cols4 .tile { font-size: 0.85rem; padding: 10px 2px; }
+    .navrow { margin-top: 12px; }
+    .names { gap: 8px; }
+    .pcard { padding: 8px; }
+    .avatar { width: 38px; height: 38px; font-size: 1rem; margin-bottom: 6px; }
+    .soundrow #soundBtn, .soundrow #voiceBtn { padding: 8px 10px; font-size: 0.85rem; }
+    .gametitle { font-size: 0.9rem; }
+    .legline { font-size: 2rem; }
+    .legsub { font-size: 0.8rem; margin-bottom: 8px; }
+    .player { padding: 8px 6px; }
+    .player .name { font-size: 0.85rem; }
+    .curname { font-size: 1.1rem; }
+    .mate { font-size: 0.8rem; }
+    .player .score { font-size: 2.6rem; }
+    .player .hint { font-size: 0.95rem; }
+    .turnbanner { font-size: 1.2rem; padding: 10px 8px; }
+    #throw { font-size: 2.2rem; }
+    .quick { grid-template-columns: repeat(4, 1fr); }
+    .quick button { font-size: 0.95rem; padding: 10px 0; }
+    .keypad button { font-size: 1.25rem; padding: 10px 0; }
+    #sendBtn.send { padding: 12px 0; }
+    .card { padding: 10px; }
+    .history { font-size: 0.8rem; }
+    .colname { font-size: 0.9rem; }
+    .winner { font-size: 1.3rem; }
+    .bullbtn { font-size: 1rem; padding: 16px 8px; }
+    .teamblock .pair button { font-size: 0.9rem; }
+  }
 </style>
 </head>
 <body>
