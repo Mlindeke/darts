@@ -15,58 +15,87 @@
     background: #111; color: #f2f2f2;
     min-height: 100vh; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
   }
-  h1 { font-size: 1.5rem; margin: 12px 0 16px; text-align: center; }
-  .card { background: #1d1d1f; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  label { display: block; margin: 10px 0 4px; color: #aaa; font-size: 0.9rem; }
-  input[type=text], input[type=number], select {
-    width: 100%; padding: 12px; font-size: 1.1rem; border-radius: 10px;
-    border: 1px solid #333; background: #000; color: #fff;
-  }
   button {
     padding: 14px; font-size: 1.05rem; border: none; border-radius: 12px;
     background: #2f7d32; color: #fff; font-weight: 600; width: 100%; margin-top: 10px;
   }
   button.secondary { background: #333; }
   button.danger { background: #8b2b2b; }
-  .toggle { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 1rem; }
-  .toggle input { width: 22px; height: 22px; }
-  .legline { text-align: center; font-size: 1.6rem; font-weight: 700; margin: 0 0 4px; }
-  .legsub { text-align: center; color: #aaa; font-size: 0.95rem; margin-bottom: 12px; }
-  .players { display: flex; gap: 10px; }
-  .player {
-    flex: 1; background: #1d1d1f; border-radius: 16px; padding: 14px; text-align: center;
-    border: 2px solid transparent;
+  input[type=text] {
+    width: 100%; padding: 12px; font-size: 1.1rem; border-radius: 10px;
+    border: 1px solid #333; background: #000; color: #fff;
   }
-  .player.active { border-color: #4caf50; border-width: 4px; background: #1b3a20; }
-  .player.active .name { color: #8bc34a; font-weight: 700; }
-  .turnbanner {
-    text-align: center; font-size: 2.2rem; font-weight: 800; color: #fff;
-    background: #2f7d32; border-radius: 16px; padding: 16px 12px; margin: 14px 0 4px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .player .name { font-size: 1rem; color: #bbb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .player .score { font-size: 3.6rem; font-weight: 700; line-height: 1.1; }
-  .player .hint { font-size: 1.3rem; font-weight: 700; color: #8bc34a; min-height: 1.4em; margin-top: 8px; line-height: 1.5; }
+  .hidden { display: none !important; }
   .msg { min-height: 1.4em; text-align: center; margin: 10px 0; font-size: 1rem; }
   .msg.bad { color: #ff6b6b; }
   .msg.good { color: #8bc34a; }
-  .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
-  .cols { display: flex; gap: 10px; }
-  .col { flex: 1; min-width: 0; }
-  .colname { font-weight: 600; text-align: center; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .history { font-size: 0.9rem; color: #aaa; max-height: 260px; overflow-y: auto; }
-  .history div { padding: 4px 0; border-bottom: 1px solid #222; }
-  .bustline { color: #ff6b6b; }
   .winner { text-align: center; font-size: 1.8rem; font-weight: 700; color: #8bc34a; padding: 20px 0; }
-  .hidden { display: none !important; }
+  .legsub { text-align: center; color: #aaa; font-size: 0.95rem; margin-bottom: 12px; }
+  .card { background: #1d1d1f; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
 
-  .soundrow { display: flex; justify-content: flex-end; }
-  .soundrow { gap: 8px; }
+  /* Stappen van de opzet */
+  .stepinfo { text-align: center; color: #888; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; margin: 14px 0 0; }
+  .steptitle { font-size: 1.7rem; font-weight: 800; margin: 10px 0 4px; }
+  .stepsub { color: #aaa; margin: 0 0 6px; }
+  .section-label { color: #aaa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin: 18px 4px 8px; }
+  .tiles { display: grid; gap: 8px; }
+  .cols2 { grid-template-columns: repeat(2, 1fr); }
+  .cols3 { grid-template-columns: repeat(3, 1fr); }
+  .cols4 { grid-template-columns: repeat(4, 1fr); }
+  .tile { margin: 0; padding: 16px 4px; font-size: 1.05rem; background: #262628; color: #ccc; border: 2px solid #333; }
+  .tile.on { background: #1b3a20; color: #fff; border-color: #4caf50; }
+  .tile.big { padding: 26px 4px; font-size: 1.2rem; }
+  .rowline { display: flex; align-items: center; justify-content: space-between; font-size: 1.05rem; }
+  .switch { width: 56px; height: 32px; border-radius: 16px; background: #333; position: relative; margin: 0; padding: 0; border: none; }
+  .switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left 0.2s; }
+  .switch.on { background: #2f7d32; }
+  .switch.on::after { left: 28px; }
+  .navrow { display: flex; gap: 10px; margin-top: 18px; }
+  .navrow > * { flex: 1; margin-top: 0; }
+
+  /* Startscherm: dartbord */
+  .hero { text-align: center; margin: 4px 0 4px; }
+  #boardImg { width: 180px; height: 180px; object-fit: contain; display: block; margin: 0 auto; }
+  #boardSvg { display: none; width: 180px; height: 180px; margin: 0 auto; }
+  .brand { font-size: 1.5rem; font-weight: 800; letter-spacing: 6px; margin-top: 6px; text-align: center; }
+
+  /* Namen: kolom 1 = team 1 (speler 1 en 3), kolom 2 = team 2 (speler 2 en 4) */
+  .names { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; grid-auto-flow: column; gap: 10px; margin-top: 10px; }
+  .names.solo { grid-template-rows: auto; grid-auto-flow: row; }
+  .pcard { background: #1d1d1f; border-radius: 16px; padding: 12px; }
+  .pcard input[type=text] { text-align: center; }
+  .tlabel { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; text-align: center; }
+  .names.solo .tlabel { display: none; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: #fff; }
+
+  /* Bull en startende speler */
+  .bullbtn { margin-top: 12px; padding: 22px 10px; font-size: 1.2rem; background: #0a6cf0; }
+  .teamblock { background: #161618; border-radius: 16px; padding: 14px; margin-top: 14px; }
+  .teamblock h3 { margin: 0 0 10px; font-size: 1.1rem; color: #8ab4ff; }
+  .teamblock .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .teamblock .pair button { margin: 0; background: #262628; color: #ccc; border: 2px solid #333; }
+  .teamblock .pair button.on { background: #0a6cf0; color: #fff; border-color: #0a6cf0; }
+
+  /* Spelscherm */
+  .soundrow { display: flex; justify-content: flex-end; gap: 8px; }
   #soundBtn, #voiceBtn { width: auto; margin-top: 0; padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
-  .voices { display: grid; gap: 10px; }
-  .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
-
+  .gametitle { text-align: center; font-size: 1.1rem; color: #aaa; margin: 6px 0 2px; }
+  .legline { text-align: center; font-size: 1.5rem; font-weight: 700; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .player {
+    background: #1d1d1f; border-radius: 16px; padding: 12px; text-align: center;
+    border: 2px solid transparent; min-width: 0;
+  }
+  .player.active { border-color: #4caf50; border-width: 4px; background: #1b3a20; }
+  .player .name { font-size: 1rem; color: #bbb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+  .player.active .name { color: #8bc34a; font-weight: 700; }
+  .player .score { font-size: 3.6rem; font-weight: 700; line-height: 1.1; }
+  .player .hint { font-size: 1.2rem; font-weight: 700; color: #8bc34a; min-height: 1.4em; margin-top: 6px; line-height: 1.5; }
+  .turnbanner {
+    text-align: center; font-size: 2rem; font-weight: 800; color: #fff;
+    background: #2f7d32; border-radius: 16px; padding: 14px 12px; margin: 12px 0 4px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   #throw { font-size: 3rem; font-weight: 700; text-align: center; padding: 8px; margin-bottom: 4px; }
   .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin-top: 10px; }
   .quick button { margin: 0; padding: 12px 0; font-size: 1.1rem; background: #1e5fa8; }
@@ -75,6 +104,11 @@
   .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   .keypad button { margin: 0; padding: 14px 0; font-size: 1.5rem; }
   #sendBtn.send { background: #2f7d32; display: flex; justify-content: center; align-items: center; padding: 16px 0; }
+  .history { font-size: 0.9rem; color: #aaa; max-height: 240px; overflow-y: auto; }
+  .history div { padding: 4px 0; border-bottom: 1px solid #222; }
+  .bustline { color: #ff6b6b; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .colname { font-weight: 600; text-align: center; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .modalbox { background: #fff; color: #111; border-radius: 16px; padding: 20px; width: min(92vw, 480px); }
@@ -82,70 +116,121 @@
   .modalbox p { color: #444; margin: 0 0 12px; }
   .modalbox .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .modalbox .darts button { margin: 0; padding: 22px 0; font-size: 1.8rem; background: #1e5fa8; }
+  .modalbox .voices { display: grid; gap: 10px; }
+  .modalbox .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
   .modalbox .cancel { background: #ddd; color: #111; }
 </style>
 </head>
 <body>
 
+<!-- Opzet in stappen -->
 <div id="setup">
-  <h1>Darts</h1>
-  <div class="card">
-    <label for="p1">Speler 1</label>
-    <input type="text" id="p1" placeholder="Naam" maxlength="20">
-    <label for="p2">Speler 2</label>
-    <input type="text" id="p2" placeholder="Naam" maxlength="20">
-    <label for="mode">Startscore</label>
-    <select id="mode">
-      <option value="501" selected>501</option>
-      <option value="301">301</option>
-    </select>
-    <label for="legs">Spelvorm</label>
-    <select id="legs">
-      <option value="1" selected>1 leg (één leg spelen)</option>
-      <option value="2">Eerst tot 2 legs</option>
-      <option value="3">Eerst tot 3 legs</option>
-      <option value="4">Eerst tot 4 legs</option>
-      <option value="5">Eerst tot 5 legs</option>
-      <option value="7">Eerst tot 7 legs</option>
-    </select>
-    <div class="toggle">
-      <input type="checkbox" id="doubleOut" checked>
-      <label for="doubleOut" style="margin:0;color:#f2f2f2">Dubbel uit</label>
+  <div class="stepinfo" id="stepInfo"></div>
+
+  <!-- Stap 1: teamgrootte -->
+  <section class="step" id="s1">
+    <div class="hero">
+      <img id="boardImg" src="dartboard.jpg" alt="Dartbord"
+           onerror="this.style.display='none';document.getElementById('boardSvg').style.display='block';">
+      <svg id="boardSvg" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <div class="brand">DARTS</div>
     </div>
-    <button id="startBtn">Start spel</button>
-  </div>
+    <div class="steptitle">Teamgrootte</div>
+    <p class="stepsub">Speel je 1 tegen 1 of 2 tegen 2?</p>
+    <div class="tiles cols2">
+      <button class="tile big" data-size="2">1 tegen 1</button>
+      <button class="tile big" data-size="4">2 tegen 2</button>
+    </div>
+    <div class="navrow">
+      <button id="next1">Volgende</button>
+    </div>
+  </section>
+
+  <!-- Stap 2: beginscore en spelvorm -->
+  <section class="step hidden" id="s2">
+    <div class="steptitle">Beginscore en spelvorm</div>
+    <div class="section-label">Beginscore</div>
+    <div class="tiles cols4">
+      <button class="tile" data-mode="701">701</button>
+      <button class="tile" data-mode="501">501</button>
+      <button class="tile" data-mode="301">301</button>
+      <button class="tile" data-mode="170">170</button>
+    </div>
+    <div class="section-label">Beste van</div>
+    <div class="tiles cols3">
+      <button class="tile" data-legs="1">B01</button>
+      <button class="tile" data-legs="2">B03</button>
+      <button class="tile" data-legs="3">B05</button>
+      <button class="tile" data-legs="4">B07</button>
+      <button class="tile" data-legs="5">B09</button>
+    </div>
+    <div class="section-label">Regels</div>
+    <div class="pcard rowline">
+      <span>Dubbel uit</span>
+      <button class="switch on" id="doubleSwitch" aria-label="Dubbel uit"></button>
+    </div>
+    <div class="navrow">
+      <button class="secondary" data-back="s1">Terug</button>
+      <button id="next2">Volgende</button>
+    </div>
+  </section>
+
+  <!-- Stap 3: namen -->
+  <section class="step hidden" id="s3">
+    <div class="steptitle">Wie gooit er?</div>
+    <p class="stepsub" id="namesSub"></p>
+    <div class="names" id="names">
+      <div class="pcard" id="c0"><div class="tlabel">Team 1</div><div class="avatar" id="av0"></div><input type="text" id="n0" placeholder="Speler 1" maxlength="20"></div>
+      <div class="pcard" id="c2"><div class="tlabel">Team 1</div><div class="avatar" id="av2"></div><input type="text" id="n2" placeholder="Speler 3" maxlength="20"></div>
+      <div class="pcard" id="c1"><div class="tlabel">Team 2</div><div class="avatar" id="av1"></div><input type="text" id="n1" placeholder="Speler 2" maxlength="20"></div>
+      <div class="pcard" id="c3"><div class="tlabel">Team 2</div><div class="avatar" id="av3"></div><input type="text" id="n3" placeholder="Speler 4" maxlength="20"></div>
+    </div>
+    <div class="navrow">
+      <button class="secondary" data-back="s2">Terug</button>
+      <button id="next3">Volgende</button>
+    </div>
+  </section>
+
+  <!-- Stap 4: bull-winnaar -->
+  <section class="step hidden" id="s4">
+    <div class="steptitle">Selecteer bull-winnaar</div>
+    <p class="stepsub" id="bullSub"></p>
+    <div id="bullBtns"></div>
+    <div class="navrow">
+      <button class="secondary" data-back="s3">Terug</button>
+    </div>
+  </section>
+
+  <!-- Stap 5: startende speler per team (alleen 2 tegen 2) -->
+  <section class="step hidden" id="s5">
+    <div class="steptitle">Startende speler per team</div>
+    <p class="stepsub">Die speler gooit altijd als eerste in elke leg van het team.</p>
+    <div id="starterBlocks"></div>
+    <div class="navrow">
+      <button class="secondary" data-back="s4">Terug</button>
+      <button id="confirmBtn">Bevestigen</button>
+    </div>
+  </section>
+
+  <input type="checkbox" id="doubleOut" checked class="hidden">
 </div>
 
-<div id="bull" class="hidden">
-  <h1>Wie heeft de bull gewonnen?</h1>
-  <div class="card">
-    <div class="legsub">Die speler mag beginnen.</div>
-    <button id="bullBtn0">Speler 1</button>
-    <button id="bullBtn1">Speler 2</button>
-    <button class="secondary" id="bullBack">Terug</button>
-  </div>
-</div>
-
+<!-- Spelscherm -->
 <div id="game" class="hidden">
-  <h1 id="title"></h1>
   <div class="soundrow">
     <button id="voiceBtn" class="secondary" aria-label="Kies de stem"></button>
     <button id="soundBtn" class="secondary" aria-label="Geluid aan of uit"></button>
   </div>
+  <div class="gametitle" id="title"></div>
   <div class="legline" id="legline"></div>
   <div class="legsub" id="legsub"></div>
 
-  <div class="players">
-    <div class="player" id="card0"><div class="name" id="name0"></div><div class="score" id="score0"></div><div class="hint" id="hint0"></div></div>
-    <div class="player" id="card1"><div class="name" id="name1"></div><div class="score" id="score1"></div><div class="hint" id="hint1"></div></div>
-  </div>
+  <div class="cards" id="cards"></div>
 
   <div class="turnbanner" id="turnBanner"></div>
-
   <div class="msg" id="msg"></div>
 
   <div class="card">
-
     <input type="text" id="throw" readonly inputmode="none" placeholder="0">
 
     <div class="quick">
@@ -179,17 +264,14 @@
       <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
     </button>
 
-    <div class="row">
+    <div class="navrow">
       <button class="secondary" id="undoBtn">Ongedaan maken</button>
       <button class="danger" id="quitBtn">Spel verlaten</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="cols">
-      <div class="col"><div class="colname" id="colname0"></div><div class="history" id="throws0"></div></div>
-      <div class="col"><div class="colname" id="colname1"></div><div class="history" id="throws1"></div></div>
-    </div>
+    <div class="cols" id="cols"></div>
   </div>
 </div>
 
@@ -228,8 +310,16 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const STORE = 'darts-state-v2';
+const STORE = 'darts-state-v5';
 let state = null;
+
+// Opzet-keuzes
+let nPlayers = 2;      // 2 = 1 tegen 1, 4 = 2 tegen 2
+let startSel = 501;
+let legsSel = 2;       // aantal legs om te winnen (B03 = 2)
+let doubleSel = true;
+let bullTeam = null;   // team (of speler bij 1 tegen 1) met de bull
+let starters = [0, 0]; // per team de startende speler (0 of 1)
 
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
@@ -238,8 +328,7 @@ function load() {
   try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; }
 }
 
-// Gangbare uitgooien (standaard uitgooischema).
-// Pijl 1 en 2 zijn de voorzet, de laatste pijl is altijd een dubbel (of DB).
+// Gangbare uitgooien. Pijl 1 en 2 zijn de voorzet, de laatste pijl is altijd een dubbel (of DB).
 const CHECKOUTS = {
   170: ['T20 · T20 · Bull'], 167: ['T20 · T19 · Bull'], 164: ['T20 · T18 · Bull'], 161: ['T20 · T17 · Bull'],
   160: ['T20 · T20 · D20'], 158: ['T20 · T20 · D19'], 157: ['T20 · T19 · D20'], 156: ['T20 · T20 · D18'],
@@ -284,6 +373,40 @@ function checkoutHint(rest) {
   return ['Geen finish mogelijk'];
 }
 
+// Teams. Bij 1 tegen 1 is elke speler een team.
+// Bij 2 tegen 2: team 1 = spelers 1 en 3 (indexen 0 en 2), team 2 = spelers 2 en 4 (indexen 1 en 3).
+function teamOf(i) { return state.nPlayers === 4 ? i % 2 : i; }
+// Speler-index van het lid m (0 of 1) van team t, alleen bij 2 tegen 2
+function memberIdx(t, m) { return t + 2 * m; }
+
+function teamMembers(t) {
+  if (state.nPlayers === 4) return [state.players[memberIdx(t, 0)].name, state.players[memberIdx(t, 1)].name];
+  return [state.players[t].name];
+}
+function teamNameText(t) {
+  return teamMembers(t).join(' & ');
+}
+function teamNameHtml(t) {
+  return teamMembers(t).map(escapeHtml).join('<br>');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Beurtvolgorde voor één leg. lt = team dat de leg begint.
+// 2 tegen 2: A (startende speler), B (startende speler), A (andere speler), B (andere speler).
+function buildQueue(lt, st, n) {
+  if (n === 4) {
+    const t = lt, o = 1 - lt;
+    return [memberIdx(t, st[t]), memberIdx(o, st[o]), memberIdx(t, 1 - st[t]), memberIdx(o, 1 - st[o])];
+  }
+  return [lt, 1 - lt];
+}
+function advanceTurn() {
+  state.qpos = (state.qpos + 1) % state.queue.length;
+  state.turn = state.queue[state.qpos];
+}
+
 // Geluid
 let soundOn = true;
 try { soundOn = localStorage.getItem('darts-sound') !== 'off'; } catch (e) {}
@@ -303,13 +426,14 @@ $('soundBtn').onclick = () => {
 };
 updateSound();
 
-// Gekozen stem: nl-NL, nl-BE of en-GB
+// Stem (staat op het scorebord)
 let voiceLang = 'nl-NL';
 try { voiceLang = localStorage.getItem('darts-voice') || 'nl-NL'; } catch (e) {}
 const VOICE_LABEL = { 'nl-NL': 'NL', 'nl-BE': 'BE', 'en-AU': 'AU' };
 
 function updateVoice() {
   $('voiceBtn').textContent = 'Stem: ' + VOICE_LABEL[voiceLang];
+  document.querySelectorAll('[data-voice]').forEach(b => b.classList.toggle('on', b.dataset.voice === voiceLang));
 }
 $('voiceBtn').onclick = () => $('voiceDlg').classList.remove('hidden');
 $('voiceClose').onclick = () => $('voiceDlg').classList.add('hidden');
@@ -324,35 +448,23 @@ document.querySelectorAll('[data-voice]').forEach(btn => {
 });
 updateVoice();
 
-const NL_UNITS = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
-const NL_TENS = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
-const EN_UNITS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
-const EN_TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
-
-function nlWords(n) {
-  if (n < 20) return NL_UNITS[n];
-  if (n < 100) {
-    const t = Math.floor(n / 10), u = n % 10;
-    if (!u) return NL_TENS[t];
-    const unit = (u === 2 || u === 3) ? NL_UNITS[u] + 'ën' : NL_UNITS[u] + 'en';
-    return unit + NL_TENS[t];
-  }
-  const h = Math.floor(n / 100), r = n % 100;
-  return (h === 1 ? '' : NL_UNITS[h]) + 'honderd' + (r ? nlWords(r) : '');
+// Spraak (namen en reserve)
+function say(text) {
+  if (!soundOn) return;
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voiceLang;
+  u.rate = 1;
+  u.volume = 0.6;
+  speechSynthesis.speak(u);
 }
 
-function enWords(n) {
-  if (n < 20) return EN_UNITS[n];
-  if (n < 100) {
-    const t = Math.floor(n / 10), u = n % 10;
-    return EN_TENS[t] + (u ? ' ' + EN_UNITS[u] : '');
-  }
-  const h = Math.floor(n / 100), r = n % 100;
-  return EN_UNITS[h] + ' hundred' + (r ? ' and ' + enWords(r) : '');
-}
-
-function numberWords(n) {
-  return voiceLang.startsWith('en') ? enWords(n) : nlWords(n);
+// Safari geeft pas geluid na een aanraking
+function unlockSpeech() {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.resume();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(''));
 }
 
 // Vooraf opgenomen geluidjes uit de map audio/<taal>/
@@ -368,42 +480,42 @@ function playAudio(file, after, fallback) {
     fired = true;
     if (after) after();
   };
-  const failed = () => { if (fallback) say(fallback); done(); };
+  const failed = () => {
+    setMsg('Geluid niet gevonden: audio/' + voiceLang + '/' + file, 'bad');
+    if (fallback) say(fallback);
+    done();
+  };
   a.onended = done;
   a.onerror = failed;
   a.play().catch(failed);
 }
 
-function say(text) {
-  if (!soundOn) return;
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = voiceLang;
-  u.rate = 1;
-  u.volume = 0.6;
-  speechSynthesis.speak(u);
+// Getallen als woorden (alleen voor de reserve)
+const NL_UNITS = ['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+const NL_TENS = ['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'];
+const EN_UNITS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const EN_TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function nlWords(n) {
+  if (n < 20) return NL_UNITS[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10), u = n % 10;
+    if (!u) return NL_TENS[t];
+    return (u === 2 || u === 3 ? NL_UNITS[u] + 'ën' : NL_UNITS[u] + 'en') + NL_TENS[t];
+  }
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h === 1 ? '' : NL_UNITS[h]) + 'honderd' + (r ? nlWords(r) : '');
 }
-
-// Spreekt meerdere stukken uit, elk in de eigen taal (bijv. Engels voor "Game shot and the match")
-function sayParts(parts) {
-  if (!soundOn) return;
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  parts.forEach(part => {
-    const u = new SpeechSynthesisUtterance(part.t);
-    u.lang = part.lang;
-    u.rate = 1;
-    u.volume = 1;
-    speechSynthesis.speak(u);
-  });
+function enWords(n) {
+  if (n < 20) return EN_UNITS[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10), u = n % 10;
+    return EN_TENS[t] + (u ? ' ' + EN_UNITS[u] : '');
+  }
+  const h = Math.floor(n / 100), r = n % 100;
+  return EN_UNITS[h] + ' hundred' + (r ? ' and ' + enWords(r) : '');
 }
-
-// Safari geeft pas geluid na een aanraking; deze functie ontgrendelt dat
-function unlockSpeech() {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.resume();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+function numberWords(n) {
+  return voiceLang.startsWith('en') ? enWords(n) : nlWords(n);
 }
 
 function setMsg(text, cls) {
@@ -412,54 +524,87 @@ function setMsg(text, cls) {
   m.className = 'msg ' + (cls || '');
 }
 
+// ===== Scorebord =====
 function render() {
   if (!state) return;
   if (state.over) {
+    $('setup').classList.add('hidden');
     $('game').classList.add('hidden');
     $('over').classList.remove('hidden');
-    const w = state.players[state.turn];
-    $('winnerText').textContent = '🎯 ' + w.name + ' wint de wedstrijd ' + state.legsWon[0] + '-' + state.legsWon[1] + '!';
+    $('winnerText').textContent = '🎯 ' + teamNameText(teamOf(state.turn)) + ' wint de wedstrijd ' +
+      state.legsWon[0] + '-' + state.legsWon[1] + '!';
     return;
   }
   $('setup').classList.add('hidden');
   $('over').classList.add('hidden');
   $('game').classList.remove('hidden');
 
-  const [p0, p1] = state.players;
-  $('title').textContent = state.start + (state.doubleOut ? ' · dubbel uit' : ' · enkel uit');
-  $('legline').textContent = p0.name + '  ' + state.legsWon[0] + ' – ' + state.legsWon[1] + '  ' + p1.name;
+  $('title').textContent = state.start + (state.doubleOut ? ' · dubbel uit' : ' · enkel uit') +
+    (state.nPlayers === 4 ? ' · 2 tegen 2' : ' · 1 tegen 1');
+  $('legline').textContent = teamNameText(0) + '  ' + state.legsWon[0] + ' – ' + state.legsWon[1] + '  ' + teamNameText(1);
   const legNr = state.legsWon[0] + state.legsWon[1] + 1;
-  $('legsub').textContent = 'Leg ' + legNr + ' · eerst tot ' + state.legsToWin + ' legs';
+  $('legsub').textContent = 'Leg ' + legNr + ' · beste van ' + (state.legsToWin * 2 - 1);
 
-  state.players.forEach((p, i) => {
-    $('name' + i).textContent = p.name;
-    $('score' + i).textContent = p.score;
-    $('hint' + i).innerHTML = checkoutHint(p.score).join('<br>');
-    $('card' + i).classList.toggle('active', i === state.turn);
-    $('colname' + i).textContent = p.name;
-    const box = $('throws' + i);
-    box.innerHTML = '';
-    (p.throws || []).forEach(t => {
+  const activeTeam = teamOf(state.turn);
+  const cards = $('cards');
+  cards.innerHTML = '';
+  [0, 1].forEach(t => {
+    const score = state.scores[t];
+    const active = t === activeTeam;
+    const div = document.createElement('div');
+    div.className = 'player' + (active ? ' active' : '');
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.innerHTML = teamNameHtml(t);
+    const sc = document.createElement('div');
+    sc.className = 'score';
+    sc.textContent = score;
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.innerHTML = active ? checkoutHint(score).join('<br>') : '';
+    div.appendChild(name);
+    div.appendChild(sc);
+    div.appendChild(hint);
+    cards.appendChild(div);
+  });
+
+  const cols = $('cols');
+  cols.innerHTML = '';
+  const boxes = [];
+  [0, 1].forEach(t => {
+    const col = document.createElement('div');
+    col.className = 'col';
+    const cn = document.createElement('div');
+    cn.className = 'colname';
+    cn.textContent = teamNameText(t);
+    const box = document.createElement('div');
+    box.className = 'history';
+    (state.throws[t] || []).forEach(th => {
       const d = document.createElement('div');
-      if (t.bust) {
+      if (th.bust) {
         d.className = 'bustline';
-        d.textContent = t.total + ' bust';
-      } else if (t.darts) {
-        d.textContent = t.total + ' → 0 · ' + t.darts + ' pijlen';
+        d.textContent = th.who + ': ' + th.total + ' bust';
+      } else if (th.darts) {
+        d.textContent = th.who + ': ' + th.total + ' → 0 · ' + th.darts + ' pijlen';
       } else {
-        d.textContent = t.total + ' → ' + t.score;
+        d.textContent = th.who + ': ' + th.total + ' → ' + th.score;
       }
       box.appendChild(d);
     });
-    box.scrollTop = box.scrollHeight;
+    col.appendChild(cn);
+    col.appendChild(box);
+    cols.appendChild(col);
+    boxes.push(box);
   });
+  boxes.forEach(b => { b.scrollTop = b.scrollHeight; });
 
-  // Shot-knop alleen tonen als de huidige speler kan uitgooien
   const cur = state.players[state.turn];
   $('turnBanner').textContent = cur.name + ' gooit';
+
+  const curScore = state.scores[activeTeam];
   const shot = $('shotBtn');
-  if (cur.score <= 170 && CHECKOUTS[cur.score]) {
-    shot.textContent = 'Shot ' + cur.score;
+  if (curScore <= 170 && CHECKOUTS[curScore]) {
+    shot.textContent = 'Shot ' + curScore;
     shot.classList.remove('hidden');
   } else {
     shot.classList.add('hidden');
@@ -468,58 +613,183 @@ function render() {
   $('throw').focus();
 }
 
-function startGame() {
-  const p1 = $('p1').value.trim() || 'Speler 1';
-  const p2 = $('p2').value.trim() || 'Speler 2';
-  $('bullBtn0').textContent = p1;
-  $('bullBtn1').textContent = p2;
-  $('setup').classList.add('hidden');
-  $('bull').classList.remove('hidden');
+// ===== Opzet in stappen =====
+const STEP_ORDER = ['s1', 's2', 's3', 's4', 's5'];
+function showStep(id) {
+  STEP_ORDER.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  const total = nPlayers === 4 ? 5 : 4;
+  let idx = STEP_ORDER.indexOf(id) + 1;
+  if (nPlayers === 2 && id === 's5') idx = 4;
+  $('stepInfo').textContent = 'Stap ' + idx + ' van ' + total;
+  $('setup').classList.remove('hidden');
+  $('game').classList.add('hidden');
+  $('over').classList.add('hidden');
 }
 
-function createGame(bullIdx) {
+function pname(i) {
+  return $('n' + i).value.trim() || 'Speler ' + (i + 1);
+}
+// Team-naam voor de opzet (speler-indexen van team t)
+function setupTeamName(t) {
+  return nPlayers === 4 ? pname(memberIdx(t, 0)) + ' & ' + pname(memberIdx(t, 1)) : pname(t);
+}
+function updateAvatars() {
+  for (let i = 0; i < 4; i++) {
+    const team = nPlayers === 4 ? i % 2 : i;
+    const av = $('av' + i);
+    av.style.background = team === 0 ? '#2e7d32' : '#b71c1c';
+    const v = $('n' + i).value.trim();
+    av.textContent = v ? v[0].toUpperCase() : '';
+  }
+}
+function syncTiles() {
+  document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', Number(b.dataset.size) === nPlayers));
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', Number(b.dataset.mode) === startSel));
+  document.querySelectorAll('[data-legs]').forEach(b => b.classList.toggle('on', Number(b.dataset.legs) === legsSel));
+  $('doubleSwitch').classList.toggle('on', doubleSel);
+  $('doubleOut').checked = doubleSel;
+}
+
+function applySize(n) {
+  nPlayers = n;
+  $('names').classList.toggle('solo', n === 2);
+  $('c2').classList.toggle('hidden', n === 2);
+  $('c3').classList.toggle('hidden', n === 2);
+  $('namesSub').textContent = n === 2
+    ? 'Vul de namen van beide spelers in.'
+    : 'Team 1 is speler 1 en 3, team 2 is speler 2 en 4.';
+  updateAvatars();
+  syncTiles();
+}
+
+document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+  applySize(Number(b.dataset.size));
+}));
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  startSel = Number(b.dataset.mode);
+  syncTiles();
+}));
+document.querySelectorAll('[data-legs]').forEach(b => b.addEventListener('click', () => {
+  legsSel = Number(b.dataset.legs);
+  syncTiles();
+}));
+$('doubleSwitch').onclick = () => {
+  doubleSel = !doubleSel;
+  syncTiles();
+};
+for (let i = 0; i < 4; i++) $('n' + i).addEventListener('input', updateAvatars);
+
+$('next1').onclick = () => showStep('s2');
+$('next2').onclick = () => showStep('s3');
+$('next3').onclick = () => { renderBullStep(); showStep('s4'); };
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showStep(b.dataset.back)));
+
+// Stap 4: bull-winnaar
+function renderBullStep() {
+  const box = $('bullBtns');
+  box.innerHTML = '';
+  bullTeam = null;
+  if (nPlayers === 2) {
+    $('bullSub').textContent = 'Wie heeft de bull gewonnen? Die speler mag beginnen.';
+    [0, 1].forEach(i => {
+      const b = document.createElement('button');
+      b.className = 'bullbtn';
+      b.textContent = pname(i);
+      b.onclick = () => { unlockSpeech(); createGame(i, [0, 0]); };
+      box.appendChild(b);
+    });
+  } else {
+    $('bullSub').textContent = 'Welk team heeft de bull gewonnen? Dat team mag beginnen.';
+    [0, 1].forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'bullbtn';
+      b.textContent = setupTeamName(t);
+      b.onclick = () => {
+        bullTeam = t;
+        renderStarters();
+        showStep('s5');
+      };
+      box.appendChild(b);
+    });
+  }
+}
+
+// Stap 5: startende speler per team (alleen 2 tegen 2)
+function renderStarters() {
+  const box = $('starterBlocks');
+  box.innerHTML = '';
+  [0, 1].forEach(t => {
+    const block = document.createElement('div');
+    block.className = 'teamblock';
+    const h = document.createElement('h3');
+    h.textContent = setupTeamName(t);
+    block.appendChild(h);
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    [0, 1].forEach(m => {
+      const b = document.createElement('button');
+      b.textContent = pname(memberIdx(t, m));
+      if (starters[t] === m) b.classList.add('on');
+      b.onclick = () => { starters[t] = m; renderStarters(); };
+      pair.appendChild(b);
+    });
+    block.appendChild(pair);
+    box.appendChild(block);
+  });
+}
+
+$('confirmBtn').onclick = () => {
+  if (bullTeam === null) return;
+  createGame(bullTeam, starters.slice());
+};
+
+// Maakt het spel aan
+function createGame(bt, st) {
   unlockSpeech();
-  const p1 = $('p1').value.trim() || 'Speler 1';
-  const p2 = $('p2').value.trim() || 'Speler 2';
-  const start = parseInt($('mode').value, 10);
+  const players = [];
+  for (let i = 0; i < nPlayers; i++) players.push({ name: pname(i) });
+  const queue = buildQueue(bt, st, nPlayers);
   state = {
-    start,
-    doubleOut: $('doubleOut').checked,
-    legsToWin: parseInt($('legs').value, 10),
+    start: startSel,
+    doubleOut: doubleSel,
+    legsToWin: legsSel,
     legsWon: [0, 0],
-    starter: bullIdx,
-    players: [
-      { name: p1, score: start, throws: [] },
-      { name: p2, score: start, throws: [] }
-    ],
-    turn: bullIdx,
+    nPlayers,
+    players,
+    starters: st,
+    legStart: bt,
+    queue,
+    qpos: 0,
+    turn: queue[0],
+    scores: [startSel, startSel],
+    throws: [[], []],
     over: false,
-    log: [],
     stack: []
   };
+  bullTeam = null;
   setMsg('');
-  $('bull').classList.add('hidden');
-  const firstIsEn = voiceLang.startsWith('en');
-  say(state.players[bullIdx].name + ' ' + (firstIsEn ? 'throws first' : 'gooit eerst'));
+  const isEn = voiceLang.startsWith('en');
+  say(players[queue[0]].name + ' ' + (isEn ? 'throws first' : 'gooit eerst'));
   save();
   render();
 }
 
-// Verwerkt één beurt. total = score van de beurt, opts.bust = bust-knop, opts.darts = aantal pijlen bij een shot.
+// Verwerkt één beurt. total = score van de beurt, opts.bust = bust-knop, opts.darts = aantal pijlen bij een shot
 function applyThrow(total, opts) {
   opts = opts || {};
   if (!state || state.over) return;
 
-  // Snapshot voor "Ongedaan maken"
   state.stack = state.stack || [];
   state.stack.push(JSON.stringify({
-    players: state.players, turn: state.turn, over: state.over,
-    legsWon: state.legsWon, starter: state.starter, log: state.log
+    turn: state.turn, qpos: state.qpos, queue: state.queue, legStart: state.legStart,
+    scores: state.scores, throws: state.throws, legsWon: state.legsWon, over: state.over
   }));
   if (state.stack.length > 200) state.stack.shift();
 
-  const p = state.players[state.turn];
-  const before = p.score;
+  const pi = state.turn;
+  const t = teamOf(pi);
+  const p = state.players[pi];
+  const before = state.scores[t];
   const newScore = before - total;
   const darts = opts.darts || null;
   let bust = !!opts.bust;
@@ -531,54 +801,49 @@ function applyThrow(total, opts) {
   }
 
   if (bust) {
-    p.throws.push({ total: total, bust: true });
-    state.log.push(p.name + ': ' + total + ' (bust)');
+    state.throws[t].push({ who: p.name, total: total, bust: true });
   } else {
-    p.score = newScore;
-    p.throws.push({ total: total, bust: false, score: newScore, darts: darts });
-    state.log.push(p.name + ': ' + total + ' → ' + newScore);
+    state.scores[t] = newScore;
+    state.throws[t].push({ who: p.name, total: total, bust: false, score: newScore, darts: darts });
     if (newScore === 0) legWon = true;
   }
 
-  let msg;
   let speechLead = null;
+  let next = null;
   if (legWon) {
-    state.legsWon[state.turn]++;
-    const wonLegs = state.legsWon[state.turn];
-    if (wonLegs >= state.legsToWin) {
+    state.legsWon[t]++;
+    if (state.legsWon[t] >= state.legsToWin) {
       state.over = true;
       speechLead = 'Game shot and the match';
-      msg = p.name + ' wint de wedstrijd!';
     } else {
-      // Nieuwe leg: scores en beurten resetten, startbeurt wisselt
-      state.starter = (state.starter + 1) % state.players.length;
-      state.players.forEach(pl => { pl.score = state.start; pl.throws = []; });
-      state.turn = state.starter;
       speechLead = 'Game shot';
-      msg = p.name + ' wint de leg. Stand ' +
-            state.legsWon[0] + ' - ' + state.legsWon[1] + '. Nieuwe leg, ' +
-            state.players[state.turn].name + ' begint.';
+      // Nieuwe leg: het andere team begint, scores en worpen worden gereset
+      state.legStart = 1 - state.legStart;
+      state.queue = buildQueue(state.legStart, state.starters, state.nPlayers);
+      state.qpos = 0;
+      state.turn = state.queue[0];
+      state.scores = [state.start, state.start];
+      state.throws = [[], []];
+      next = state.players[state.turn].name;
     }
     setMsg('');
   } else {
     if (bust) {
-      msg = p.name + ' gooit ' + total + '. Bust. Blijft op ' + before + '.';
       setMsg('Bust! Score blijft ' + before + '.', 'bad');
     } else {
-      msg = p.name + ' gooit ' + total + '. Score ' + newScore + '.';
       setMsg('');
     }
-    state.turn = (state.turn + 1) % state.players.length;
-    msg += ' ' + state.players[state.turn].name + ' is aan de beurt.';
+    advanceTurn();
   }
+
   if (speechLead) {
     const isEn = voiceLang.startsWith('en');
     const file = speechLead === 'Game shot and the match' ? 'gameshot_match.mp3' : 'gameshot.mp3';
     if (state.over) {
       playAudio(file, null, speechLead);
     } else {
-      const next = state.players[state.turn].name + ' ' + (isEn ? 'throws first' : 'gooit eerst');
-      playAudio(file, () => say(next), speechLead);
+      const nextText = next + ' ' + (isEn ? 'throws first' : 'gooit eerst');
+      playAudio(file, () => say(nextText), speechLead);
     }
   } else if (bust) {
     playAudio('bust.mp3', null, 'Bust');
@@ -590,7 +855,7 @@ function applyThrow(total, opts) {
   render();
 }
 
-// Verzendt de score die op het cijferpaneel staat
+// Verzendt de score die op het invulveld staat
 function sendFromPad() {
   if (!state || state.over) return;
   const raw = $('throw').value;
@@ -612,17 +877,16 @@ function bustThrow() {
 
 function openShot() {
   if (!state || state.over) return;
-  const cur = state.players[state.turn];
-  if (!CHECKOUTS[cur.score]) return;
-  $('shotText').textContent = 'Bevestig hoeveel pijlen er zijn gebruikt om ' + cur.score + ' van ' + cur.name + ' te voltooien.';
+  const score = state.scores[teamOf(state.turn)];
+  if (!CHECKOUTS[score]) return;
+  $('shotText').textContent = 'Bevestig hoeveel pijlen er zijn gebruikt om ' + score + ' van ' + state.players[state.turn].name + ' te voltooien.';
   $('shotDlg').classList.remove('hidden');
 }
 
 function chooseDarts(n) {
   $('shotDlg').classList.add('hidden');
   if (!state || state.over) return;
-  const cur = state.players[state.turn];
-  const finish = cur.score;
+  const finish = state.scores[teamOf(state.turn)];
   $('throw').value = '';
   applyThrow(finish, { darts: n });
 }
@@ -630,16 +894,36 @@ function chooseDarts(n) {
 function undo() {
   if (!state || !state.stack || state.stack.length === 0) return;
   const snap = JSON.parse(state.stack.pop());
-  state.players = snap.players;
   state.turn = snap.turn;
-  state.over = snap.over;
+  state.qpos = snap.qpos;
+  state.queue = snap.queue;
+  state.legStart = snap.legStart;
+  state.scores = snap.scores;
+  state.throws = snap.throws;
   state.legsWon = snap.legsWon;
-  state.starter = snap.starter;
-  state.log = snap.log;
+  state.over = snap.over;
   setMsg('Vorige gooi ongedaan gemaakt.', 'good');
   save();
   render();
 }
+
+// Rest zetten: tik op het getal in het invulveld (alleen als de score 100 of lager is)
+$('throw').onclick = () => {
+  if (!state || state.over) return;
+  const before = state.scores[teamOf(state.turn)];
+  if (before > 100) {
+    setMsg('Tikken op het getal kan pas vanaf 100 of lager.', 'bad');
+    return;
+  }
+  const raw = $('throw').value;
+  const rest = raw === '' ? NaN : parseInt(raw, 10);
+  if (isNaN(rest) || rest < 0 || rest > before) {
+    setMsg('Vul de rest in tussen 0 en ' + before + '.', 'bad');
+    return;
+  }
+  $('throw').value = '';
+  applyThrow(before - rest, {});
+};
 
 let quitArmed = false;
 function quit() {
@@ -659,12 +943,12 @@ function quit() {
 
 function resetToSetup() {
   state = null;
+  bullTeam = null;
   try { localStorage.removeItem(STORE); } catch (e) {}
   setMsg('');
-  $('game').classList.add('hidden');
-  $('over').classList.add('hidden');
   $('shotDlg').classList.add('hidden');
-  $('setup').classList.remove('hidden');
+  $('over').classList.add('hidden');
+  showStep('s1');
 }
 
 // Aanraakbaar cijferpaneel
@@ -689,8 +973,6 @@ document.querySelectorAll('[data-pad]').forEach(btn => {
     else padAdd(k);
   });
 });
-
-// Snelknoppen verzenden direct
 document.querySelectorAll('[data-q]').forEach(btn => {
   btn.addEventListener('click', () => {
     $('throw').value = btn.dataset.q;
@@ -699,22 +981,6 @@ document.querySelectorAll('[data-q]').forEach(btn => {
 });
 
 $('sendBtn').onclick = sendFromPad;
-$('throw').onclick = () => {
-  if (!state || state.over) return;
-  const before = state.players[state.turn].score;
-  if (before > 100) {
-    setMsg('Tikken op het getal kan pas vanaf 100 of lager.', 'bad');
-    return;
-  }
-  const raw = $('throw').value;
-  const rest = raw === '' ? NaN : parseInt(raw, 10);
-  if (isNaN(rest) || rest < 0 || rest > before) {
-    setMsg('Vul de rest in tussen 0 en ' + before + '.', 'bad');
-    return;
-  }
-  $('throw').value = '';
-  applyThrow(before - rest, {});
-};
 $('bustBtn').onclick = bustThrow;
 $('shotBtn').onclick = openShot;
 document.querySelectorAll('[data-darts]').forEach(btn => {
@@ -722,25 +988,47 @@ document.querySelectorAll('[data-darts]').forEach(btn => {
 });
 $('shotCancel').onclick = () => $('shotDlg').classList.add('hidden');
 
-$('startBtn').onclick = startGame;
-$('bullBtn0').onclick = () => createGame(0);
-$('bullBtn1').onclick = () => createGame(1);
-$('bullBack').onclick = () => {
-  $('bull').classList.add('hidden');
-  $('setup').classList.remove('hidden');
-};
 $('undoBtn').onclick = undo;
 $('quitBtn').onclick = quit;
 $('newBtn').onclick = resetToSetup;
 $('throw').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
 
+// Dartbord als reserve (alleen zichtbaar als de foto ontbreekt)
+function drawBoard() {
+  const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const wedge = (r1, r2, a1, a2) => {
+    const p = (r, a) => (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2);
+    return 'M' + p(r2, a1) + ' A' + r2 + ' ' + r2 + ' 0 0 1 ' + p(r2, a2) +
+           ' L' + p(r1, a2) + ' A' + r1 + ' ' + r1 + ' 0 0 0 ' + p(r1, a1) + ' Z';
+  };
+  let html = '';
+  ORDER.forEach((num, i) => {
+    const c = (-90 + i * 18) * Math.PI / 180;
+    const a1 = c - 9 * Math.PI / 180;
+    const a2 = c + 9 * Math.PI / 180;
+    const dark = i % 2 === 0;
+    const single = dark ? '#1a1a1a' : '#e8dcc0';
+    const singleInner = dark ? '#e8dcc0' : '#1a1a1a';
+    const ring = dark ? '#2e7d32' : '#b71c1c';
+    html += '<path d="' + wedge(12, 48, a1, a2) + '" fill="' + singleInner + '"/>';
+    html += '<path d="' + wedge(48, 52, a1, a2) + '" fill="' + ring + '"/>';
+    html += '<path d="' + wedge(52, 86, a1, a2) + '" fill="' + single + '"/>';
+    html += '<path d="' + wedge(86, 95, a1, a2) + '" fill="' + ring + '"/>';
+  });
+  html += '<circle r="12" fill="#2e7d32"/><circle r="5" fill="#b71c1c"/>';
+  $('boardSvg').innerHTML = html;
+}
+
+// Beginstand
+drawBoard();
+applySize(2);
+showStep('s1');
+
 // Herstel een lopend spel na herladen
 const saved = load();
-if (saved && saved.players) {
+if (saved && saved.players && saved.queue) {
   state = saved;
-  state.legsToWin = state.legsToWin || 1;
   state.legsWon = state.legsWon || [0, 0];
-  state.starter = state.starter || 0;
   state.stack = state.stack || [];
   render();
 }
