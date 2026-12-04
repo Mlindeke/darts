@@ -133,8 +133,8 @@
     #inputCard { grid-column: 2; grid-row: 5 / span 2; }
     #game > .soundrow, #game > #title, #game > #legline, #game > #legsub { grid-column: 1 / -1; }
     .leftA .turnbanner { margin: 0 0 8px; }
-    .leftA .player .score { font-size: 3.4rem; }
-    .leftB .history { max-height: 140px; }
+    .leftA .player .score { font-size: 4.2rem; }
+    .leftB .history { max-height: 300px; font-size: 1rem; }
     .soundrow { grid-column: 1 / -1; grid-row: 1; }
     #title { grid-column: 1 / -1; grid-row: 2; }
     #legline { grid-column: 1 / -1; grid-row: 3; }
@@ -145,7 +145,7 @@
     #msg { grid-column: 1; grid-row: 7; }
     #inputCard { grid-column: 2; grid-row: 5 / span 2; margin-bottom: 0; }
     #game > .card:has(> #cols) { grid-column: 1; grid-row: 8; }
-    #game > .card:has(> .navrow) { grid-column: 1 / -1; grid-row: 9; }
+    #game > .navcard { grid-column: 1 / -1; grid-row: 7; }
     #title { margin: 0; font-size: 1rem; }
     #legline { font-size: 2rem; }
     #legsub { margin-bottom: 6px; font-size: 0.85rem; }
@@ -403,13 +403,13 @@
   <div class="card">
     <div class="cols" id="cols"></div>
   </div>
+  </div>
 
-  <div class="card">
+  <div class="card navcard">
     <div class="navrow">
       <button class="secondary" id="undoBtn">Ongedaan maken</button>
       <button class="danger" id="quitBtn">Spel verlaten</button>
     </div>
-  </div>
   </div>
 </div>
 
