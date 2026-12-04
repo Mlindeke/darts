@@ -557,12 +557,30 @@ document.querySelectorAll('[data-voice]').forEach(btn => {
 updateVoice();
 
 // Spraak (namen en reserve)
+// Voorkeur per taal: de stem op de iPad die het dichtst bij de opgenomen stem ligt
+const VOICE_PREF = {
+  'nl-NL': ['Xander', 'Maarten', 'Claire'],
+  'nl-BE': ['Elien', 'Arnaud'],
+  'en-AU': ['William', 'Natasha', 'Karen']
+};
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = speechSynthesis.getVoices() || [];
+  for (const name of (VOICE_PREF[voiceLang] || [])) {
+    const v = voices.find(x => x.name.indexOf(name) !== -1);
+    if (v) return v;
+  }
+  const lang = voiceLang.toLowerCase();
+  return voices.find(x => (x.lang || '').replace('_', '-').toLowerCase() === lang) || null;
+}
 function say(text) {
   if (!soundOn) return;
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = voiceLang;
+  const pv = pickVoice();
+  if (pv) u.voice = pv;
   u.rate = 1;
   u.volume = 0.6;
   speechSynthesis.speak(u);
