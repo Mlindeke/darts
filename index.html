@@ -125,6 +125,22 @@
   .modalbox .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
   .modalbox .cancel { background: #ddd; color: #111; }
 
+  /* Liggende iPad: scorebord links, invulpaneel rechts */
+  @media (min-width: 900px) and (orientation: landscape) {
+    #game { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .soundrow { grid-column: 1 / -1; grid-row: 1; }
+    #title { grid-column: 1 / -1; grid-row: 2; }
+    #legline { grid-column: 1 / -1; grid-row: 3; }
+    #legsub { grid-column: 1 / -1; grid-row: 4; }
+    #cards { grid-column: 1; grid-row: 5; }
+    #turnBanner { grid-column: 1; grid-row: 6; margin-top: 0; }
+    #over { grid-column: 1 / -1; grid-row: 6; }
+    #msg { grid-column: 1; grid-row: 7; }
+    #inputCard { grid-column: 2; grid-row: 5 / span 3; margin-bottom: 0; }
+    #game > .card:has(> #cols) { grid-column: 1; grid-row: 8; }
+    #game > .card:has(> .navrow) { grid-column: 1 / -1; grid-row: 9; }
+  }
+
   /* Smalle schermen (iPhone) */
   @media (max-width: 430px) {
     body { padding-left: 10px; padding-right: 10px; }
