@@ -599,7 +599,7 @@ function render() {
   boxes.forEach(b => { b.scrollTop = b.scrollHeight; });
 
   const cur = state.players[state.turn];
-  $('turnBanner').textContent = cur.name + ' gooit';
+  $('turnBanner').textContent = cur.name + (state.legStartPending ? ' gooit als eerste' : ' is aan de beurt');
 
   const curScore = state.scores[activeTeam];
   const shot = $('shotBtn');
@@ -764,12 +764,15 @@ function createGame(bt, st) {
     scores: [startSel, startSel],
     throws: [[], []],
     over: false,
+    legStartPending: true,
     stack: []
   };
   bullTeam = null;
   setMsg('');
   const isEn = voiceLang.startsWith('en');
-  say(players[queue[0]].name + ' ' + (isEn ? 'throws first' : 'gooit eerst'));
+  const firstTxt = players[queue[0]].name + (isEn ? ' throws first' : ' gooit als eerste');
+  setMsg('');
+  say(firstTxt);
   save();
   render();
 }
@@ -782,7 +785,8 @@ function applyThrow(total, opts) {
   state.stack = state.stack || [];
   state.stack.push(JSON.stringify({
     turn: state.turn, qpos: state.qpos, queue: state.queue, legStart: state.legStart,
-    scores: state.scores, throws: state.throws, legsWon: state.legsWon, over: state.over
+    scores: state.scores, throws: state.throws, legsWon: state.legsWon, over: state.over,
+    legStartPending: state.legStartPending
   }));
   if (state.stack.length > 200) state.stack.shift();
 
@@ -826,14 +830,12 @@ function applyThrow(total, opts) {
       state.throws = [[], []];
       next = state.players[state.turn].name;
     }
-    setMsg('');
+    if (!state.over) { state.legStartPending = true; setMsg(''); }
   } else {
-    if (bust) {
-      setMsg('Bust! Score blijft ' + before + '.', 'bad');
-    } else {
-      setMsg('');
-    }
+    state.legStartPending = false;
     advanceTurn();
+    if (bust) setMsg('Bust! Score blijft ' + before + '.', 'bad');
+    else setMsg('');
   }
 
   if (speechLead) {
@@ -842,7 +844,7 @@ function applyThrow(total, opts) {
     if (state.over) {
       playAudio(file, null, speechLead);
     } else {
-      const nextText = next + ' ' + (isEn ? 'throws first' : 'gooit eerst');
+      const nextText = next + (isEn ? ' throws first' : ' gooit als eerste');
       playAudio(file, () => say(nextText), speechLead);
     }
   } else if (bust) {
@@ -902,6 +904,7 @@ function undo() {
   state.throws = snap.throws;
   state.legsWon = snap.legsWon;
   state.over = snap.over;
+  state.legStartPending = snap.legStartPending;
   setMsg('Vorige gooi ongedaan gemaakt.', 'good');
   save();
   render();
