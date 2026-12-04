@@ -80,7 +80,7 @@
   .soundrow { display: flex; justify-content: flex-end; gap: 8px; }
   #soundBtn, #voiceBtn { width: auto; margin-top: 0; padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 1rem; }
   .gametitle { text-align: center; font-size: 1.1rem; color: #aaa; margin: 6px 0 2px; }
-  .legline { text-align: center; font-size: 1.5rem; font-weight: 700; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legline { text-align: center; font-size: 2.6rem; font-weight: 800; line-height: 1.1; margin: 0 0 2px; }
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .player {
     background: #1d1d1f; border-radius: 16px; padding: 12px; text-align: center;
@@ -91,6 +91,9 @@
   .player.active .name { color: #8bc34a; font-weight: 700; }
   .player .score { font-size: 3.6rem; font-weight: 700; line-height: 1.1; }
   .player .hint { font-size: 1.2rem; font-weight: 700; color: #8bc34a; min-height: 1.4em; margin-top: 6px; line-height: 1.5; }
+  .curname { display: block; font-size: 1.6rem; font-weight: 800; color: #8bc34a; line-height: 1.2; }
+  .mate { display: block; font-size: 0.95rem; color: #888; line-height: 1.3; }
+  .bullbadge { display: inline-block; font-size: 0.75rem; font-weight: 700; color: #8ab4ff; background: #0a2a55; border-radius: 8px; padding: 3px 8px; margin-bottom: 6px; }
   .turnbanner {
     text-align: center; font-size: 2rem; font-weight: 800; color: #fff;
     background: #2f7d32; border-radius: 16px; padding: 14px 12px; margin: 12px 0 4px;
@@ -389,6 +392,19 @@ function teamNameText(t) {
 function teamNameHtml(t) {
   return teamMembers(t).map(escapeHtml).join('<br>');
 }
+// Teamkaart: bij het team dat aan de beurt is staat de speler die gooit groot en vet
+function teamCardHtml(t, active) {
+  if (state.nPlayers !== 4) {
+    const n = escapeHtml(state.players[t].name);
+    return active ? '<span class="curname">' + n + '</span>' : '<span class="mate">' + n + '</span>';
+  }
+  if (active) {
+    const cur = escapeHtml(state.players[state.turn].name);
+    const other = state.turn === memberIdx(t, 0) ? memberIdx(t, 1) : memberIdx(t, 0);
+    return '<span class="curname">' + cur + '</span><span class="mate">' + escapeHtml(state.players[other].name) + '</span>';
+  }
+  return teamMembers(t).map(n => '<span class="mate">' + escapeHtml(n) + '</span>').join('');
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -541,7 +557,7 @@ function render() {
 
   $('title').textContent = state.start + (state.doubleOut ? ' · dubbel uit' : ' · enkel uit') +
     (state.nPlayers === 4 ? ' · 2 tegen 2' : ' · 1 tegen 1');
-  $('legline').textContent = teamNameText(0) + '  ' + state.legsWon[0] + ' – ' + state.legsWon[1] + '  ' + teamNameText(1);
+  $('legline').textContent = state.legsWon[0] + ' – ' + state.legsWon[1];
   const legNr = state.legsWon[0] + state.legsWon[1] + 1;
   $('legsub').textContent = 'Leg ' + legNr + ' · beste van ' + (state.legsToWin * 2 - 1);
 
@@ -555,7 +571,13 @@ function render() {
     div.className = 'player' + (active ? ' active' : '');
     const name = document.createElement('div');
     name.className = 'name';
-    name.innerHTML = teamNameHtml(t);
+    name.innerHTML = teamCardHtml(t, active);
+    if (t === state.bullTeam) {
+      const badge = document.createElement('div');
+      badge.className = 'bullbadge';
+      badge.textContent = 'Bull winnaar';
+      div.appendChild(badge);
+    }
     const sc = document.createElement('div');
     sc.className = 'score';
     sc.textContent = score;
@@ -765,6 +787,7 @@ function createGame(bt, st) {
     throws: [[], []],
     over: false,
     legStartPending: true,
+    bullTeam: bt,
     stack: []
   };
   bullTeam = null;
