@@ -200,10 +200,11 @@
     .card { padding: 6px; margin-bottom: 6px; }
     #throw { font-size: 1.5rem; padding: 2px; }
     .quick { margin-top: 4px; gap: 4px; }
-    .quick button { padding: 5px 0; font-size: 0.8rem; }
+    .quick button { padding: 7px 0; font-size: 0.85rem; }
     .keypad { margin-top: 4px; gap: 4px; }
-    .keypad button { padding: 5px 0; font-size: 1rem; }
-    #sendBtn.send { padding: 5px 0; margin-top: 4px; }
+    .keypad button { padding: 10px 0; font-size: 1.3rem; }
+    .keypad { gap: 5px; }
+    #sendBtn.send { padding: 12px 0; margin-top: 5px; }
     .navrow { margin-top: 6px; }
     .navrow button { padding: 8px 0; font-size: 0.85rem; }
     .history { font-size: 0.7rem; max-height: 120px; }
@@ -361,14 +362,17 @@
       <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
     </button>
 
-    <div class="navrow">
-      <button class="secondary" id="undoBtn">Ongedaan maken</button>
-      <button class="danger" id="quitBtn">Spel verlaten</button>
-    </div>
   </div>
 
   <div class="card">
     <div class="cols" id="cols"></div>
+  </div>
+
+  <div class="card">
+    <div class="navrow">
+      <button class="secondary" id="undoBtn">Ongedaan maken</button>
+      <button class="danger" id="quitBtn">Spel verlaten</button>
+    </div>
   </div>
 </div>
 
