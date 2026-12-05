@@ -306,6 +306,10 @@
       <div class="pcard" id="c1"><div class="tlabel">Team 2</div><div class="avatar" id="av1"></div><input type="text" id="n1" placeholder="Speler 2" maxlength="20"></div>
       <div class="pcard" id="c3"><div class="tlabel">Team 2</div><div class="avatar" id="av3"></div><input type="text" id="n3" placeholder="Speler 4" maxlength="20"></div>
     </div>
+    <div class="navrow" style="margin-top:10px">
+      <button class="secondary" id="clearNames">Namen wissen</button>
+      <button class="secondary" id="prevNames">Vorige namen</button>
+    </div>
     <div class="navrow">
       <button class="secondary" data-back="s2">Terug</button>
       <button id="next3">Volgende</button>
@@ -839,6 +843,21 @@ document.querySelectorAll('[data-legs]').forEach(b => b.addEventListener('click'
 }));
 for (let i = 0; i < 4; i++) $('n' + i).addEventListener('input', updateAvatars);
 
+// Namen onthouden op dit toestel (niet op GitHub)
+function saveNames() {
+  try { localStorage.setItem('darts-names', JSON.stringify([0, 1, 2, 3].map(i => $('n' + i).value))); } catch (e) {}
+}
+function loadNames() {
+  try { return JSON.parse(localStorage.getItem('darts-names')); } catch (e) { return null; }
+}
+function fillNames(list) {
+  if (!Array.isArray(list)) return;
+  [0, 1, 2, 3].forEach(i => { $('n' + i).value = list[i] || ''; });
+  updateAvatars();
+}
+$('clearNames').onclick = () => fillNames(['', '', '', '']);
+$('prevNames').onclick = () => fillNames(loadNames());
+
 $('next1').onclick = () => showStep('s2');
 $('next2').onclick = () => showStep('s3');
 $('next3').onclick = () => { renderBullStep(); showStep('s4'); };
@@ -906,6 +925,7 @@ $('confirmBtn').onclick = () => {
 // Maakt het spel aan
 function createGame(bt, st) {
   unlockSpeech();
+  saveNames();
   const players = [];
   for (let i = 0; i < nPlayers; i++) players.push({ name: pname(i) });
   const queue = buildQueue(bt, st, nPlayers);
@@ -1207,6 +1227,7 @@ function drawBoard() {
 // Beginstand
 drawBoard();
 applySize(2);
+fillNames(loadNames());
 showStep('s1');
 
 // Herstel een lopend spel na herladen
