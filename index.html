@@ -705,7 +705,7 @@ function numberWords(n) {
 }
 
 // ===== Camera: referentie en pijlen tellen =====
-const CAM_W = 160, CAM_H = 120, DIFF_T = 40, MIN_BLOB = 4, MAX_BLOB = 500;
+const CAM_W = 160, CAM_H = 120, DIFF_T = 35, MIN_BLOB = 10, MAX_BLOB = 500, MAX_GROUPS = 12;
 let camStream = null, camRef = null;
 const camCanvas = document.createElement('canvas');
 camCanvas.width = CAM_W; camCanvas.height = CAM_H;
@@ -742,11 +742,54 @@ function grabGray() {
   for (let i = 0, j = 0; i < g.length; i++, j += 4) {
     g[i] = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) | 0;
   }
-  return g;
+  return blurGray(g);
 }
-function setReference() {
+// Vervaagt het beeld (3x3 gemiddelde) zodat korrel en losse puntjes wegvallen
+function blurGray(g) {
+  const out = new Uint8Array(g.length);
+  for (let y = 0; y < CAM_H; y++) {
+    for (let x = 0; x < CAM_W; x++) {
+      let sum = 0, c = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= CAM_W || yy >= CAM_H) continue;
+          sum += g[yy * CAM_W + xx];
+          c++;
+        }
+      }
+      out[y * CAM_W + x] = (sum / c) | 0;
+    }
+  }
+  return out;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function meanDiff(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
+  return s / a.length;
+}
+// Neemt meerdere beelden over een paar seconden; alleen als het beeld rustig is, wordt het gemiddelde de referentie
+async function setReference() {
   if (!camStream) return;
-  camRef = grabGray();
+  setCamInfo('Referentie maken, bord leeg houden...');
+  const frames = [];
+  for (let k = 0; k < 8; k++) {
+    await sleep(180);
+    if (!camStream) return;
+    frames.push(grabGray());
+  }
+  let tot = 0;
+  for (let k = 1; k < frames.length; k++) tot += meanDiff(frames[k - 1], frames[k]);
+  const stab = tot / (frames.length - 1);
+  if (stab > 2.5) {
+    setCamInfo('Beeld onrustig, druk nogmaals op Referentie');
+    return;
+  }
+  const avg = new Float32Array(frames[0].length);
+  frames.forEach(f => { for (let i = 0; i < f.length; i++) avg[i] += f[i]; });
+  camRef = new Uint8Array(avg.length);
+  for (let i = 0; i < avg.length; i++) camRef[i] = Math.round(avg[i] / frames.length);
   setCamInfo('Referentie vastgelegd');
 }
 // Zoekt samenhangende gebieden die sinds de referentie veranderd zijn (= pijlen)
@@ -792,6 +835,10 @@ function readDarts() {
   }
   const blobs = findChanges(grabGray());
   drawBlobs(blobs);
+  if (blobs.length > MAX_GROUPS) {
+    setCamInfo('Bord niet leeg of licht verandert');
+    return;
+  }
   setCamInfo(blobs.length + ' gevonden');
 }
 $('readBtn').onclick = readDarts;
