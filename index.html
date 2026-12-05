@@ -122,6 +122,13 @@
   .modalbox .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .modalbox .darts button { margin: 0; padding: 22px 0; font-size: 1.8rem; background: #1e5fa8; }
   .modalbox .darts button:disabled { background: #d4d4d4; color: #888; }
+  #camBox { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #000; border-radius: 12px; padding: 4px; margin-right: auto; }
+  .camwrap { position: relative; width: 160px; height: 120px; background: #000; border-radius: 8px; overflow: hidden; }
+  .camwrap video, .camwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .camwrap canvas { pointer-events: none; }
+  #camInfo { font-size: 0.75rem; color: #ccc; min-height: 1em; }
+  .campair { display: flex; gap: 4px; }
+  .campair button { margin: 0; width: auto; padding: 4px 6px; font-size: 0.7rem; }
   .modalbox .voices { display: grid; gap: 10px; }
   .modalbox .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
   .modalbox .cancel { background: #ddd; color: #111; }
@@ -290,6 +297,11 @@
       <button class="tile" data-legs="4">B07</button>
       <button class="tile" data-legs="5">B09</button>
     </div>
+    <div class="section-label">Invoer</div>
+    <div class="tiles cols2">
+      <button class="tile" data-input="manual">Handmatig</button>
+      <button class="tile" data-input="camera">Camera</button>
+    </div>
     <div class="navrow">
       <button class="secondary" data-back="s1">Terug</button>
       <button id="next2">Volgende</button>
@@ -343,6 +355,17 @@
 <!-- Spelscherm -->
 <div id="game" class="hidden">
   <div class="soundrow">
+    <div id="camBox" class="hidden">
+      <div class="camwrap">
+        <video id="cam" autoplay playsinline muted></video>
+        <canvas id="camOverlay" width="160" height="120"></canvas>
+      </div>
+      <div id="camInfo"></div>
+      <div class="campair">
+        <button id="readBtn" class="secondary">Lees pijlen</button>
+        <button id="refBtn" class="secondary">Referentie</button>
+      </div>
+    </div>
     <button id="voiceBtn" class="secondary" aria-label="Kies de stem"></button>
     <button id="soundBtn" class="secondary" aria-label="Geluid aan of uit"></button>
   </div>
@@ -681,6 +704,99 @@ function numberWords(n) {
   return voiceLang.startsWith('en') ? enWords(n) : nlWords(n);
 }
 
+// ===== Camera: referentie en pijlen tellen =====
+const CAM_W = 160, CAM_H = 120, DIFF_T = 40, MIN_BLOB = 4, MAX_BLOB = 500;
+let camStream = null, camRef = null;
+const camCanvas = document.createElement('canvas');
+camCanvas.width = CAM_W; camCanvas.height = CAM_H;
+const camCtx = camCanvas.getContext('2d', { willReadFrequently: true });
+
+function setCamInfo(t) { $('camInfo').textContent = t; }
+
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCamInfo('Camera niet beschikbaar');
+    return false;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    $('cam').srcObject = camStream;
+    await $('cam').play();
+    return true;
+  } catch (e) {
+    camStream = null;
+    setCamInfo('Geen camera: ' + e.name);
+    return false;
+  }
+}
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); }
+  camStream = null;
+  camRef = null;
+  $('cam').srcObject = null;
+}
+function grabGray() {
+  camCtx.drawImage($('cam'), 0, 0, CAM_W, CAM_H);
+  const d = camCtx.getImageData(0, 0, CAM_W, CAM_H).data;
+  const g = new Uint8Array(CAM_W * CAM_H);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) {
+    g[i] = (d[j] * 0.3 + d[j + 1] * 0.59 + d[j + 2] * 0.11) | 0;
+  }
+  return g;
+}
+function setReference() {
+  if (!camStream) return;
+  camRef = grabGray();
+  setCamInfo('Referentie vastgelegd');
+}
+// Zoekt samenhangende gebieden die sinds de referentie veranderd zijn (= pijlen)
+function findChanges(cur) {
+  const n = cur.length;
+  const mask = new Uint8Array(n);
+  for (let i = 0; i < n; i++) mask[i] = Math.abs(cur[i] - camRef[i]) > DIFF_T ? 1 : 0;
+  const seen = new Uint8Array(n);
+  const blobs = [];
+  for (let s = 0; s < n; s++) {
+    if (!mask[s] || seen[s]) continue;
+    const stack = [s];
+    seen[s] = 1;
+    let area = 0, sx = 0, sy = 0;
+    while (stack.length) {
+      const p = stack.pop();
+      area++;
+      const x = p % CAM_W, y = (p / CAM_W) | 0;
+      sx += x; sy += y;
+      const nb = [p - 1, p + 1, p - CAM_W, p + CAM_W];
+      for (const q of nb) {
+        if (q < 0 || q >= n) continue;
+        const qx = q % CAM_W;
+        if ((qx - x) * (qx - x) > 1) continue;
+        if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+      }
+    }
+    if (area >= MIN_BLOB && area <= MAX_BLOB) blobs.push({ x: sx / area, y: sy / area, area });
+  }
+  return blobs;
+}
+function drawBlobs(blobs) {
+  const c = $('camOverlay');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, CAM_W, CAM_H);
+  ctx.fillStyle = '#ff3b30';
+  blobs.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 3, 0, Math.PI * 2); ctx.fill(); });
+}
+function readDarts() {
+  if (!camStream || !camRef) {
+    setCamInfo('Eerst de camera starten');
+    return;
+  }
+  const blobs = findChanges(grabGray());
+  drawBlobs(blobs);
+  setCamInfo(blobs.length + ' gevonden');
+}
+$('readBtn').onclick = readDarts;
+$('refBtn').onclick = setReference;
+
 function setMsg(text, cls) {
   const m = $('msg');
   m.textContent = text;
@@ -779,6 +895,7 @@ function render() {
     shot.classList.add('hidden');
   }
 
+  $('camBox').classList.toggle('hidden', !state.camera);
   if (!over) $('throw').focus();
 }
 
@@ -811,7 +928,15 @@ function updateAvatars() {
     av.textContent = v ? v[0].toUpperCase() : '';
   }
 }
+let inputMode = 'manual';
+try { inputMode = localStorage.getItem('darts-input') || 'manual'; } catch (e) {}
+document.querySelectorAll('[data-input]').forEach(b => b.addEventListener('click', () => {
+  inputMode = b.dataset.input;
+  try { localStorage.setItem('darts-input', inputMode); } catch (e) {}
+  syncTiles();
+}));
 function syncTiles() {
+  document.querySelectorAll('[data-input]').forEach(b => b.classList.toggle('on', b.dataset.input === inputMode));
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', Number(b.dataset.size) === nPlayers));
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', Number(b.dataset.mode) === startSel));
   document.querySelectorAll('[data-legs]').forEach(b => b.classList.toggle('on', Number(b.dataset.legs) === legsSel));
@@ -954,6 +1079,8 @@ function createGame(bt, st) {
   const firstTxt = players[queue[0]].name + (isEn ? ' throws first' : ' gooit als eerste');
   setMsg('');
   say(firstTxt);
+  state.camera = inputMode === 'camera';
+  if (state.camera) startCamera().then(ok => { if (ok) setTimeout(setReference, 1500); });
   save();
   render();
 }
@@ -1147,6 +1274,7 @@ function quit() {
 }
 
 function resetToSetup() {
+  stopCamera();
   state = null;
   bullTeam = null;
   try { localStorage.removeItem(STORE); } catch (e) {}
