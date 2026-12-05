@@ -121,6 +121,7 @@
   .modalbox p { color: #444; margin: 0 0 12px; }
   .modalbox .darts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .modalbox .darts button { margin: 0; padding: 22px 0; font-size: 1.8rem; background: #1e5fa8; }
+  .modalbox .darts button:disabled { background: #d4d4d4; color: #888; }
   .modalbox .voices { display: grid; gap: 10px; }
   .modalbox .voices button { margin: 0; padding: 18px 0; font-size: 1.1rem; background: #1e5fa8; }
   .modalbox .cancel { background: #ddd; color: #111; }
@@ -289,11 +290,6 @@
       <button class="tile" data-legs="4">B07</button>
       <button class="tile" data-legs="5">B09</button>
     </div>
-    <div class="section-label">Regels</div>
-    <div class="pcard rowline">
-      <span>Dubbel uit</span>
-      <button class="switch on" id="doubleSwitch" aria-label="Dubbel uit"></button>
-    </div>
     <div class="navrow">
       <button class="secondary" data-back="s1">Terug</button>
       <button id="next2">Volgende</button>
@@ -449,7 +445,7 @@ let state = null;
 let nPlayers = 2;      // 2 = 1 tegen 1, 4 = 2 tegen 2
 let startSel = 501;
 let legsSel = 2;       // aantal legs om te winnen (B03 = 2)
-let doubleSel = true;
+let doubleSel = true; // dubbel uit staat altijd aan
 let bullTeam = null;   // team (of speler bij 1 tegen 1) met de bull
 let starters = [0, 0]; // per team de startende speler (0 of 1)
 
@@ -815,8 +811,7 @@ function syncTiles() {
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', Number(b.dataset.size) === nPlayers));
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', Number(b.dataset.mode) === startSel));
   document.querySelectorAll('[data-legs]').forEach(b => b.classList.toggle('on', Number(b.dataset.legs) === legsSel));
-  $('doubleSwitch').classList.toggle('on', doubleSel);
-  $('doubleOut').checked = doubleSel;
+  $('doubleOut').checked = true;
 }
 
 function applySize(n) {
@@ -842,10 +837,6 @@ document.querySelectorAll('[data-legs]').forEach(b => b.addEventListener('click'
   legsSel = Number(b.dataset.legs);
   syncTiles();
 }));
-$('doubleSwitch').onclick = () => {
-  doubleSel = !doubleSel;
-  syncTiles();
-};
 for (let i = 0; i < 4; i++) $('n' + i).addEventListener('input', updateAvatars);
 
 $('next1').onclick = () => showStep('s2');
@@ -1047,11 +1038,32 @@ function bustThrow() {
   applyThrow(isNaN(total) ? 0 : total, { bust: true });
 }
 
+// Welke pijlaantallen (1, 2 of 3) een restscore exact kunnen uitgooien; de laatste pijl is altijd een dubbel
+const ALL_DART_VALUES = [];
+const DOUBLE_VALUES = [];
+for (let n = 1; n <= 20; n++) {
+  ALL_DART_VALUES.push(n, 3 * n, 2 * n);
+  DOUBLE_VALUES.push(2 * n);
+}
+ALL_DART_VALUES.push(25, 50);
+DOUBLE_VALUES.push(50);
+function feasibleDarts(r) {
+  const ok = [];
+  if (DOUBLE_VALUES.includes(r)) ok.push(1);
+  if (ALL_DART_VALUES.some(a => DOUBLE_VALUES.includes(r - a))) ok.push(2);
+  if (ALL_DART_VALUES.some(a => ALL_DART_VALUES.some(b => DOUBLE_VALUES.includes(r - a - b)))) ok.push(3);
+  return ok;
+}
+
 function openShot() {
   if (!state || state.over) return;
   const score = state.scores[teamOf(state.turn)];
   if (!CHECKOUTS[score]) return;
   $('shotText').textContent = 'Bevestig hoeveel pijlen er zijn gebruikt om ' + score + ' van ' + state.players[state.turn].name + ' te voltooien.';
+  const ok = feasibleDarts(score);
+  document.querySelectorAll('[data-darts]').forEach(b => {
+    b.disabled = !ok.includes(Number(b.dataset.darts));
+  });
   $('shotDlg').classList.remove('hidden');
 }
 
